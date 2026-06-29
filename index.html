@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes, viewport-fit=cover">
+    <title>Analizador de Objetos Tecnológicos</title>
+    <style>
+        :root {
+            --primary: #1e3a8a;
+            --primary-light: #3b82f6;
+            --primary-soft: #dbeafe;
+            --primary-bg: #f0f7ff;
+            --gray-50: #f9fafb;
+            --gray-100: #f3f4f6;
+            --gray-200: #e5e7eb;
+            --gray-300: #d1d5db;
+            --gray-500: #6b7280;
+            --gray-700: #374151;
+            --gray-900: #111827;
+            --success: #10b981;
+            --success-light: #d1fae5;
+            --white: #ffffff;
+            --shadow-sm: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+            --shadow: 0 4px 12px rgba(0,0,0,0.08), 0 1px 4px rgba(0,0,0,0.04);
+            --shadow-lg: 0 10px 25px rgba(0,0,0,0.1);
+            --radius: 20px;
+            --radius-sm: 14px;
+            --font: 'Segoe UI', system-ui, -apple-system, 'Inter', sans-serif;
+            --transition: 0.25s cubic-bezier(0.2, 0.0, 0, 1.0);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--font);
+            background: var(--gray-100);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 16px 12px 40px;
+            -webkit-tap-highlight-color: transparent;
+            -webkit-font-smoothing: antialiased;
+            line-height: 1.5;
+            color: var(--gray-900);
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 480px;
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        /* Header */
+        .app-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: var(--white);
+            padding: 14px 18px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .app-header h1 {
+            font-size: 1.25rem;
+            font-weight: 700;
+            letter-spacing: -0.3px;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .btn-reset {
+            background: var(--gray-100);
+            border: none;
+            padding: 10px 16px;
+            border-radius: 30px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            color: var(--gray-700);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+            transition: var(--transition);
+            letter-spacing: 0.3px;
+            white-space: nowrap;
+        }
+        .btn-reset:active {
+            background: var(--gray-200);
+            transform: scale(0.96);
+        }
+
+        /* Selector de objeto */
+        .object-selector {
+            background: var(--white);
+            border-radius: var(--radius);
+            padding: 14px 18px;
+            box-shadow: var(--shadow);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .object-selector label {
+            font-weight: 650;
+            font-size: 0.9rem;
+            color: var(--gray-700);
+            letter-spacing: -0.2px;
+        }
+        select {
+            appearance: none;
+            -webkit-appearance: none;
+            width: 100%;
+            padding: 14px 42px 14px 18px;
+            background: var(--gray-50);
+            border: 2px solid var(--gray-200);
+            border-radius: var(--radius-sm);
+            font-family: var(--font);
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--gray-900);
+            cursor: pointer;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%233b82f6' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 14px center;
+            transition: var(--transition);
+        }
+        select:focus {
+            outline: none;
+            border-color: var(--primary-light);
+            box-shadow: 0 0 0 4px rgba(59,130,246,0.15);
+        }
+
+        /* Indicador de progreso (pasos) */
+        .progress-steps {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--white);
+            padding: 14px 12px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            overflow-x: auto;
+            gap: 2px;
+        }
+        .step-dot {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-width: 52px;
+            cursor: pointer;
+            transition: var(--transition);
+            font-size: 0.7rem;
+            font-weight: 600;
+            color: var(--gray-400);
+            gap: 4px;
+            user-select: none;
+        }
+        .step-dot .circle {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: var(--gray-200);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.85rem;
+            color: var(--gray-500);
+            transition: var(--transition);
+            border: 2px solid transparent;
+        }
+        .step-dot.active .circle {
+            background: var(--primary-soft);
+            color: var(--primary);
+            border-color: var(--primary-light);
+            transform: scale(1.08);
+            box-shadow: 0 0 0 4px rgba(59,130,246,0.2);
+        }
+        .step-dot.completed .circle {
+            background: var(--success-light);
+            color: var(--success);
+            border-color: var(--success);
+        }
+        .step-dot.completed .circle::after {
+            content: "✓";
+            font-weight: bold;
+        }
+        .step-dot span {
+            white-space: nowrap;
+            font-size: 0.65rem;
+        }
+
+        /* Tarjeta del paso actual */
+        .step-card {
+            background: var(--white);
+            border-radius: var(--radius);
+            padding: 20px 18px;
+            box-shadow: var(--shadow-lg);
+            transition: var(--transition);
+            min-height: 260px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            animation: fadeSlide 0.3s ease;
+        }
+        @keyframes fadeSlide {
+            from { opacity: 0.6; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .step-card h2 {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            letter-spacing: -0.3px;
+            border-bottom: 2px solid var(--primary-soft);
+            padding-bottom: 10px;
+        }
+        .step-card .dimension-icon {
+            font-size: 1.5rem;
+        }
+        .step-card label {
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: var(--gray-700);
+        }
+        textarea {
+            width: 100%;
+            border: 2px solid var(--gray-200);
+            border-radius: var(--radius-sm);
+            padding: 14px 16px;
+            font-family: var(--font);
+            font-size: 0.95rem;
+            line-height: 1.5;
+            color: var(--gray-900);
+            background: var(--gray-50);
+            resize: vertical;
+            min-height: 110px;
+            transition: var(--transition);
+        }
+        textarea:focus {
+            outline: none;
+            border-color: var(--primary-light);
+            box-shadow: 0 0 0 4px rgba(59,130,246,0.1);
+            background: var(--white);
+        }
+
+        /* Botones de navegación */
+        .nav-buttons {
+            display: flex;
+            gap: 12px;
+            justify-content: space-between;
+            margin-top: 4px;
+        }
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 14px 22px;
+            border-radius: 40px;
+            font-family: var(--font);
+            font-weight: 650;
+            font-size: 0.95rem;
+            letter-spacing: 0.2px;
+            border: none;
+            cursor: pointer;
+            transition: var(--transition);
+            min-height: 52px;
+            flex: 1;
+            white-space: nowrap;
+            box-shadow: var(--shadow-sm);
+        }
+        .btn:active {
+            transform: scale(0.97);
+        }
+        .btn-prev {
+            background: var(--white);
+            color: var(--gray-700);
+            border: 2px solid var(--gray-200);
+        }
+        .btn-prev:hover {
+            background: var(--gray-50);
+        }
+        .btn-next {
+            background: var(--primary);
+            color: white;
+            font-weight: 700;
+            box-shadow: 0 4px 14px rgba(30,58,138,0.3);
+        }
+        .btn-next:hover {
+            background: #162b6e;
+        }
+        .btn-generate {
+            background: var(--success);
+            color: white;
+            font-weight: 700;
+            box-shadow: 0 4px 14px rgba(16,185,129,0.3);
+            flex: 2;
+        }
+        .btn-generate:hover {
+            background: #059669;
+        }
+
+        /* Resumen (Paso 6) */
+        .summary-card {
+            background: var(--white);
+            border-radius: var(--radius);
+            padding: 20px 18px;
+            box-shadow: var(--shadow-lg);
+            display: none;
+            flex-direction: column;
+            gap: 16px;
+        }
+        .summary-card.visible {
+            display: flex;
+            animation: fadeSlide 0.35s ease;
+        }
+        .summary-block {
+            background: var(--primary-bg);
+            border-radius: var(--radius-sm);
+            padding: 14px 16px;
+            border-left: 5px solid var(--primary-light);
+        }
+        .summary-block h4 {
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 4px;
+        }
+        .summary-block p {
+            font-size: 0.85rem;
+            color: var(--gray-700);
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+        .btn-group {
+            display: flex;
+            gap: 12px;
+            margin-top: 8px;
+        }
+        .btn-outline-primary {
+            background: transparent;
+            border: 2px solid var(--primary-light);
+            color: var(--primary);
+            font-weight: 700;
+            padding: 12px 18px;
+            border-radius: 40px;
+            cursor: pointer;
+            transition: var(--transition);
+            flex: 1;
+            text-align: center;
+            font-family: var(--font);
+            font-size: 0.9rem;
+        }
+        .btn-outline-primary:active {
+            background: var(--primary-soft);
+        }
+
+        /* Footer sutil */
+        .app-footer {
+            font-size: 0.7rem;
+            text-align: center;
+            color: var(--gray-500);
+            margin-top: 8px;
+        }
+
+        @media (max-width: 380px) {
+            .btn {
+                padding: 12px 14px;
+                font-size: 0.85rem;
+                min-height: 48px;
+            }
+            .step-card h2 {
+                font-size: 1.05rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Encabezado -->
+        <div class="app-header">
+            <h1>
+                <span>🔍</span> Analizador Tech
+            </h1>
+            <button class="btn-reset" id="btnReset" title="Reiniciar análisis">
+                <span>↺</span> Reiniciar
+            </button>
+        </div>
+
+        <!-- Selección de objeto -->
+        <div class="object-selector">
+            <label for="objectSelect">📌 Elige un objeto tecnológico:</label>
+            <select id="objectSelect">
+                <option value="bicicleta">🚲 Bicicleta</option>
+                <option value="celular">📱 Celular</option>
+                <option value="silla">🪑 Silla</option>
+                <option value="lampara">💡 Lámpara LED</option>
+                <option value="reloj">⌚ Reloj inteligente</option>
+            </select>
+        </div>
+
+        <!-- Pasos de progreso -->
+        <div class="progress-steps" id="progressSteps">
+            <div class="step-dot active" data-step="1"><div class="circle">1</div><span>Formal</span></div>
+            <div class="step-dot" data-step="2"><div class="circle">2</div><span>Estética</span></div>
+            <div class="step-dot" data-step="3"><div class="circle">3</div><span>Técnica</span></div>
+            <div class="step-dot" data-step="4"><div class="circle">4</div><span>Funcional</span></div>
+            <div class="step-dot" data-step="5"><div class="circle">5</div><span>Socioecon.</span></div>
+        </div>
+
+        <!-- Tarjeta del paso actual -->
+        <div class="step-card" id="stepCard">
+            <!-- Contenido dinámico generado por JS -->
+        </div>
+
+        <!-- Botones de navegación (dentro de la tarjeta o aquí abajo) -->
+        <div class="nav-buttons" id="navButtons">
+            <button class="btn btn-prev" id="btnPrev" disabled>← Anterior</button>
+            <button class="btn btn-next" id="btnNext">Siguiente →</button>
+        </div>
+
+        <!-- Resumen final (oculto inicialmente) -->
+        <div class="summary-card" id="summaryCard">
+            <h2 style="color:var(--primary); font-weight:700; display:flex; align-items:center; gap:8px;">
+                <span>📋</span> Informe de Análisis
+            </h2>
+            <div id="summaryContent"></div>
+            <div class="btn-group">
+                <button class="btn-outline-primary" id="btnBackToEdit">✏️ Volver a editar</button>
+                <button class="btn btn-reset" id="btnNewAnalysis" style="flex:1; justify-content:center;">🔄 Nuevo análisis</button>
+            </div>
+        </div>
+
+        <div class="app-footer">
+            Herramienta educativa · Análisis en 5 dimensiones
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            // --- Dimensiones y estructura ---
+            const dimensions = [
+                { id: 1, title: 'Dimensión Formal', icon: '📐', desc: 'Describe la apariencia, forma y estructura del objeto.', placeholder: 'Ej: La bicicleta tiene un cuadro triangular de aluminio, dos ruedas con radios, manubrio curvo...' },
+                { id: 2, title: 'Dimensión Estética', icon: '🎨', desc: '¿Qué sensación estética transmite? ¿Es bello, armónico, moderno?', placeholder: 'Ej: Su diseño aerodinámico y colores vibrantes transmiten velocidad y energía...' },
+                { id: 3, title: 'Dimensión Técnica', icon: '⚙️', desc: 'Materiales, procesos de fabricación y tecnología involucrada.', placeholder: 'Ej: Cuadro de fibra de carbono, soldadura TIG, ruedas de aleación, transmisión por cadena...' },
+                { id: 4, title: 'Dimensión Funcional', icon: '🎯', desc: '¿Qué función cumple? ¿Cómo satisface una necesidad?', placeholder: 'Ej: Transporte personal eficiente, permite desplazarse sin combustible, ejercicio físico...' },
+                { id: 5, title: 'Dimensión Socioeconómica', icon: '🌍', desc: 'Impacto social, económico y ambiental del objeto.', placeholder: 'Ej: Reduce emisiones de CO2, fomenta la movilidad sostenible, genera empleo en la industria ciclista...' }
+            ];
+
+            const stepsTotal = 5;
+            let currentStep = 1;
+            // Almacén de respuestas (objeto con clave step number)
+            let responses = {
+                1: '',
+                2: '',
+                3: '',
+                4: '',
+                5: ''
+            };
+
+            // Elementos DOM
+            const progressStepsContainer = document.getElementById('progressSteps');
+            const stepCard = document.getElementById('stepCard');
+            const btnPrev = document.getElementById('btnPrev');
+            const btnNext = document.getElementById('btnNext');
+            const navButtons = document.getElementById('navButtons');
+            const summaryCard = document.getElementById('summaryCard');
+            const summaryContent = document.getElementById('summaryContent');
+            const objectSelect = document.getElementById('objectSelect');
+            const btnReset = document.getElementById('btnReset');
+            const btnBackToEdit = document.getElementById('btnBackToEdit');
+            const btnNewAnalysis = document.getElementById('btnNewAnalysis');
+
+            // --- Funciones de renderizado ---
+            function renderStepCard(step) {
+                const dim = dimensions.find(d => d.id === step);
+                if (!dim) return;
+                const savedResponse = responses[step] || '';
+                stepCard.innerHTML = `
+                    <h2><span class="dimension-icon">${dim.icon}</span> ${dim.title}</h2>
+                    <p style="color:var(--gray-500); font-size:0.85rem; margin-bottom:4px;">${dim.desc}</p>
+                    <label for="responseTextarea">Tu análisis:</label>
+                    <textarea id="responseTextarea" placeholder="${dim.placeholder}">${savedResponse}</textarea>
+                `;
+                // Enfocar automáticamente el textarea (opcional, mejora usabilidad)
+                const ta = document.getElementById('responseTextarea');
+                if (ta) {
+                    ta.addEventListener('input', function() {
+                        responses[step] = this.value;
+                        updateProgressDots();
+                    });
+                    // Para conservar cambios si el usuario sale sin guardar (ya se guarda en responses)
+                }
+            }
+
+            function updateProgressDots() {
+                const dots = document.querySelectorAll('.step-dot');
+                dots.forEach(dot => {
+                    const stepNum = parseInt(dot.getAttribute('data-step'), 10);
+                    dot.classList.remove('active', 'completed');
+                    if (stepNum === currentStep) {
+                        dot.classList.add('active');
+                    } else if (responses[stepNum] && responses[stepNum].trim().length > 0) {
+                        dot.classList.add('completed');
+                    }
+                });
+            }
+
+            function updateNavButtons() {
+                btnPrev.disabled = (currentStep === 1);
+                if (currentStep === stepsTotal) {
+                    btnNext.textContent = '✨ Generar Informe';
+                    btnNext.classList.add('btn-generate');
+                } else {
+                    btnNext.textContent = 'Siguiente →';
+                    btnNext.classList.remove('btn-generate');
+                }
+                // Mostrar/ocultar navButtons si estamos en resumen? No, navButtons se oculta en resumen.
+            }
+
+            function showStep(step) {
+                if (step < 1 || step > stepsTotal) return;
+                // Guardar respuesta actual del textarea si existe
+                const currentTextarea = document.getElementById('responseTextarea');
+                if (currentTextarea) {
+                    responses[currentStep] = currentTextarea.value;
+                }
+                currentStep = step;
+                renderStepCard(step);
+                updateProgressDots();
+                updateNavButtons();
+                // Ocultar resumen si estaba visible
+                summaryCard.classList.remove('visible');
+                stepCard.style.display = 'flex';
+                navButtons.style.display = 'flex';
+            }
+
+            function generateSummary() {
+                // Guardar última respuesta
+                const currentTextarea = document.getElementById('responseTextarea');
+                if (currentTextarea) {
+                    responses[currentStep] = currentTextarea.value;
+                }
+
+                const objectName = objectSelect.options[objectSelect.selectedIndex]?.text || 'Objeto';
+                let html = `<p style="font-weight:600; margin-bottom:12px; color:var(--gray-700);">📌 <strong>Objeto:</strong> ${objectName}</p>`;
+
+                dimensions.forEach(dim => {
+                    const answer = responses[dim.id] || '(Sin respuesta)';
+                    html += `
+                        <div class="summary-block">
+                            <h4>${dim.icon} ${dim.title}</h4>
+                            <p>${answer.replace(/\n/g, '<br>')}</p>
+                        </div>
+                    `;
+                });
+                summaryContent.innerHTML = html;
+                summaryCard.classList.add('visible');
+                stepCard.style.display = 'none';
+                navButtons.style.display = 'none';
+                // Scroll hacia el resumen
+                summaryCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+
+            function resetAll() {
+                // Limpiar respuestas
+                responses = { 1: '', 2: '', 3: '', 4: '', 5: '' };
+                currentStep = 1;
+                objectSelect.selectedIndex = 0;
+                renderStepCard(1);
+                updateProgressDots();
+                updateNavButtons();
+                summaryCard.classList.remove('visible');
+                stepCard.style.display = 'flex';
+                navButtons.style.display = 'flex';
+                btnPrev.disabled = true;
+                btnNext.textContent = 'Siguiente →';
+                btnNext.classList.remove('btn-generate');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+
+            // --- Event Listeners ---
+            btnNext.addEventListener('click', function() {
+                // Guardar respuesta actual
+                const ta = document.getElementById('responseTextarea');
+                if (ta) {
+                    responses[currentStep] = ta.value;
+                }
+                if (currentStep < stepsTotal) {
+                    showStep(currentStep + 1);
+                } else {
+                    // Generar informe
+                    generateSummary();
+                }
+            });
+
+            btnPrev.addEventListener('click', function() {
+                if (currentStep > 1) {
+                    const ta = document.getElementById('responseTextarea');
+                    if (ta) responses[currentStep] = ta.value;
+                    showStep(currentStep - 1);
+                }
+            });
+
+            // Clic en los dots de progreso para navegar directamente
+            progressStepsContainer.addEventListener('click', function(e) {
+                const dot = e.target.closest('.step-dot');
+                if (!dot) return;
+                const stepNum = parseInt(dot.getAttribute('data-step'), 10);
+                if (isNaN(stepNum) || stepNum === currentStep) return;
+                // Guardar respuesta actual
+                const ta = document.getElementById('responseTextarea');
+                if (ta) responses[currentStep] = ta.value;
+                if (stepNum >= 1 && stepNum <= stepsTotal) {
+                    showStep(stepNum);
+                }
+            });
+
+            btnReset.addEventListener('click', function() {
+                if (confirm('¿Reiniciar todo el análisis? Se perderán las respuestas escritas.')) {
+                    resetAll();
+                }
+            });
+
+            btnNewAnalysis.addEventListener('click', function() {
+                if (confirm('¿Comenzar un nuevo análisis desde cero?')) {
+                    resetAll();
+                }
+            });
+
+            btnBackToEdit.addEventListener('click', function() {
+                summaryCard.classList.remove('visible');
+                stepCard.style.display = 'flex';
+                navButtons.style.display = 'flex';
+                showStep(currentStep); // vuelve al último paso activo
+                window.scrollTo({ top: stepCard.offsetTop - 20, behavior: 'smooth' });
+            });
+
+            objectSelect.addEventListener('change', function() {
+                // No se pierden respuestas, solo cambia el objeto de estudio
+                const ta = document.getElementById('responseTextarea');
+                if (ta) responses[currentStep] = ta.value;
+                // Pequeña notificación visual
+                objectSelect.style.boxShadow = '0 0 0 4px rgba(59,130,246,0.2)';
+                setTimeout(() => { objectSelect.style.boxShadow = ''; }, 400);
+            });
+
+            // Inicialización
+            renderStepCard(1);
+            updateProgressDots();
+            updateNavButtons();
+            btnPrev.disabled = true;
+        })();
+    </script>
+</body>
+</html>
